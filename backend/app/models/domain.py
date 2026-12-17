@@ -271,3 +271,73 @@ class GenerationJob(DomainBase):
     created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False)
     result_exam = relationship("Exam", foreign_keys=[result_exam_id])
+
+
+class Lecture(DomainBase):
+    __tablename__ = "lectures"
+    __table_args__ = (
+        UniqueConstraint("platform", "external_id", name="uq_lectures_platform_external_id"),
+        Index("ix_lectures_subject_topic", "subject_id", "topic_id"),
+        Index("ix_lectures_transcript_status", "transcript_status"),
+    )
+
+    id = Column(Integer, primary_key=True)
+    platform = Column(String(24), nullable=False)  # youtube | tiktok | facebook | drive | local
+    external_id = Column(String(160), nullable=True)
+    source_url = Column(Text, nullable=True)
+    drive_file_id = Column(String(160), nullable=True)
+    title = Column(String(300), nullable=False)
+    teacher_name = Column(String(160), nullable=True)
+    subject_id = Column(Integer, ForeignKey("subjects.id", ondelete="SET NULL"), nullable=True)
+    topic_id = Column(Integer, ForeignKey("topics.id", ondelete="SET NULL"), nullable=True)
+    duration_sec = Column(Integer, nullable=True)
+    transcript_status = Column(
+        String(24),
+        nullable=False,
+        default="discovered",
+        server_default="discovered",
+    )  # discovered | downloaded | transcribed | indexed | failed
+    metadata_json = Column(JSON, nullable=True)
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False)
+
+    subject = relationship("Subject")
+    topic = relationship("Topic")
+    segments = relationship(
+        "LectureSegment",
+        back_populates="lecture",
+        cascade="all, delete-orphan",
+        order_by="LectureSegment.segment_index",
+    )
+
+
+class LectureSegment(DomainBase):
+    __tablename__ = "lecture_segments"
+    __table_args__ = (
+        UniqueConstraint("lecture_id", "segment_index", name="uq_lecture_segments_lecture_index"),
+        Index("ix_lecture_segments_lecture_start", "lecture_id", "start_sec"),
+    )
+
+    id = Column(Integer, primary_key=True)
+    lecture_id = Column(Integer, ForeignKey("lectures.id", ondelete="CASCADE"), nullable=False)
+    segment_index = Column(Integer, nullable=False)
+    start_sec = Column(Float, nullable=False)
+    end_sec = Column(Float, nullable=False)
+    text = Column(Text, nullable=False)
+    embedding_model = Column(String(80), nullable=True)  # vd: gemini-embedding-001
+    embedding_json = Column(JSON, nullable=True)
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+
+    lecture = relationship("Lecture", back_populates="segments")
+
+
+class ChatMessage(DomainBase):
+    __tablename__ = "chat_messages"
+    __table_args__ = (Index("ix_chat_messages_created_at", "created_at"),)
+
+    id = Column(Integer, primary_key=True)
+    role = Column(String(24), nullable=False)  # user | assistant
+    content = Column(Text, nullable=False)
+    attachments_json = Column(JSON, nullable=True)
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+

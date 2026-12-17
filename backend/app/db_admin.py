@@ -16,8 +16,9 @@ SUPPORTED_REVISIONS = {
     "0003_unique_exam_question_links",
     "0004_ingestion_fingerprints",
     "0005_generation_workflow",
+    "0006_video_tutor",
 }
-HEAD_REVISION = "0005_generation_workflow"
+HEAD_REVISION = "0006_video_tutor"
 BACKUP_DIR = DATA_DIR / "backups"
 
 

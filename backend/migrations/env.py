@@ -13,10 +13,19 @@ if config.config_file_name:
 target_metadata = DomainBase.metadata
 
 
+def include_object(object, name, type_, reflected, compare_to):
+    if type_ == "table" and name and (
+        name == "lecture_segments_fts" or name.startswith("lecture_segments_fts_")
+    ):
+        return False
+    return True
+
+
 def run_migrations_offline() -> None:
     context.configure(
         url=engine.url,
         target_metadata=target_metadata,
+        include_object=include_object,
         literal_binds=True,
         dialect_opts={"paramstyle": "named"},
         compare_type=True,
@@ -30,6 +39,7 @@ def run_migrations_online() -> None:
         context.configure(
             connection=connection,
             target_metadata=target_metadata,
+            include_object=include_object,
             compare_type=True,
             render_as_batch=True,
         )
