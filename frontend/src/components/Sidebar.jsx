@@ -5,6 +5,7 @@ const menuItems = [
   { path: "/exams", label: "Đề thi", icon: "📝" },
   { path: "/imports", label: "Tìm & nhập đề", icon: "🔎" },
   { path: "/generate", label: "Sinh đề theo ma trận", icon: "✨" },
+  { path: "/chat", label: "Tutor AI", icon: "💬" },
   { path: "/mistakes", label: "Sổ lỗi sai", icon: "❌" },
   { path: "/stats", label: "Thống kê", icon: "📊" },
 ];

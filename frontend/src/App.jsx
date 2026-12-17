@@ -8,6 +8,7 @@ import Stats from "./pages/Stats";
 import Placeholder from "./pages/Placeholder";
 import ImportExams from "./pages/ImportExams";
 import GenerateExam from "./pages/GenerateExam";
+import Tutor from "./pages/Tutor";
 
 export default function App() {
   return (
@@ -23,7 +24,7 @@ export default function App() {
             <Route path="/imports" element={<ImportExams />} />
             <Route path="/generate" element={<GenerateExam />} />
             <Route path="/exam-take/:examId/:attemptId" element={<ExamTake />} />
-            <Route path="/chat" element={<Placeholder title="Tutor AI" message="Tutor sẽ được nối lại với dữ liệu mới trong Bước 9." />} />
+            <Route path="/chat" element={<Tutor />} />
             <Route path="/mistakes" element={<Mistakes />} />
             <Route path="/stats" element={<Stats />} />
             <Route path="/settings" element={<Placeholder title="Cài đặt" message="Cài đặt local sẽ được hoàn thiện trong Bước 10." />} />
